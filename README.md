@@ -26,7 +26,7 @@ Set `draft: true` to keep a post unpublished. Run `python build.py` locally, the
 1. Create a GitHub repo named `pipeline-notes` (public) and push this folder to the `main` branch.
 2. Repo Settings, Pages, Build and deployment, Source: **GitHub Actions**.
 3. Open the Actions tab and wait for "Deploy blog to GitHub Pages" to finish.
-4. Your blog is live at `https://YOUR-USERNAME.github.io/pipeline-notes/`.
+4. Your blog is live at `https://arihanttnandi.github.io/pipeline-notes/`.
 
 After that, every push to `main` republishes the site.
 
