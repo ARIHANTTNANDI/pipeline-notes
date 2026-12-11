@@ -211,27 +211,31 @@ for t in TOPICS:
 # ---------- game ----------
 GAME_CSS = (ROOT / 'game-src' / 'game.css').read_text()
 ICON = lambda p: f'<svg viewBox="0 0 24 24" aria-hidden="true">{p}</svg>'
-game_html = f"""<!doctype html>
-<html lang="{cfg['language']}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Shaky Stack: a 3D stacking game | {E(cfg['title'])}</title>
-<meta name="description" content="Pick up dice with trembling tweezers and stack the tallest tower you can. A 3D physics game in your browser.">
-<link rel="canonical" href="{SITE_URL}/games/dice-stack/"><link rel="icon" href="{FAVICON}"><meta name="theme-color" content="#0b0907">
-<style>{GAME_CSS}</style></head><body>
-<canvas id="c"></canvas>
+GAME_BOX = f"""<div class="game"><canvas id="c"></canvas>
 <div id="hud"><div><span class="big" id="n">0</span><span class="lbl" id="nl">dice</span></div><div class="sub"><span id="h">0.0</span> cm</div></div>
 <div id="tools">
 <button id="bFull" aria-label="Full tower view" title="Full view">{ICON('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}</button>
 <button id="bSnd" aria-label="Sound" aria-pressed="true" title="Sound">{ICON('<path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>')}</button>
-<button id="bSet" aria-label="Settings" title="Settings">{ICON('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>')}</button>
+<button id="bSet" aria-label="Settings" title="Settings">{ICON('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>')}</button>
 </div>
 <div id="settings" hidden><h4>Stack piece</h4><div class="seg" id="sPiece"></div><h4>Hand shake</h4><div class="seg" id="sShake"></div></div>
 <div id="toast"></div>
-<div id="title"><h1>Shaky <em>Stack</em></h1><p>How many dice can you stack with shaky hands?</p><p class="how">Drag to move the tweezers. Let go to drop. Your hands shake more with every piece.</p><div class="cta">Tap to start</div></div>
-<div id="result" hidden><div class="card"><h2>Tower fell</h2><div class="num" id="rN">0</div><div class="unit" id="rL">dice</div><div class="rank" id="rR"></div><div class="meta"><span id="rH"></span> &middot; <span id="rB"></span></div>
-<div class="row"><button class="pri" id="bRetry">Retry</button><button id="bShare">Share</button></div><textarea id="shareTxt" hidden readonly></textarea><a href="{url()}">Back to {E(cfg['title'])}</a></div></div>
-<a class="back" href="{url()}">&larr; {E(cfg['title'])}</a>
-<script src="{url('games/dice-stack/game.js')}"></script></body></html>"""
-write('games/dice-stack/index.html', game_html)
+<div id="title"><h1>Shaky <em>Stack</em></h1><p>How many dice can you stack with shaky hands?</p><p class="how">Drag to move the tweezers. Let go to drop. Your hands shake more with every piece.</p><div class="gcta">Tap to start</div></div>
+<div id="result" hidden><div class="card"><h2>Tower fell</h2><div class="num" id="rN">0</div><div class="unit" id="rL">dice</div><div class="rank" id="rR"></div><div class="gmeta"><span id="rH"></span> &middot; <span id="rB"></span></div>
+<div class="row"><button class="pri" id="bRetry">Retry</button><button id="bShare">Share</button></div><textarea id="shareTxt" hidden readonly></textarea></div></div></div>"""
+RANK_ROWS = ''.join(f'<li><b>{n}+</b> {r}</li>' for n, r in [(0,'Jittery Beginner'),(5,'Careful Hand'),(10,'Steady Hand'),(15,'Tower Builder'),(20,"Surgeon's Grip"),(30,'Zen Master'),(40,'Impossible Hands')])
+GAME_BODY = f"""<div class="wide tp"><a class="crumb" href="{url()}">&larr; Home</a>
+<div class="game-head"><div><span class="eyebrow">3D game</span><h1 class="plain" style="margin:0 0 10px">Shaky Stack</h1><p class="sub" style="margin:0">Pick up dice with trembling tweezers and stack the tallest tower you can. Real physics, and your hands shake more with every die.</p></div></div>
+{GAME_BOX}
+<div class="tp-grid"><section><h2>How to play</h2><ol class="tsteps">
+<li><span class="nb">1</span><div><h3>Drag to aim</h3><p>Move the tweezers over the tower. The dashed guide shows where the die will land, and turns green when you are lined up.</p></div></li>
+<li><span class="nb">2</span><div><h3>Let go to drop</h3><p>The die falls with real rigid-body physics. A golden ring flashes when it settles.</p></div></li>
+<li><span class="nb">3</span><div><h3>Keep your nerve</h3><p>Each die adds about 1.6 cm and more tremble. If any die touches the table off the base, the tower falls.</p></div></li></ol>
+<p style="color:var(--muted);font-size:15px">Keyboard: arrow keys to move, Space to drop. The top-right buttons switch to full tower view, sound and settings (piece and shake level).</p></section>
+<section><h2>Rank titles</h2><ul class="ranks">{RANK_ROWS}</ul>
+<h2 style="margin-top:36px">Stack pieces</h2><p style="color:var(--muted)">Switch between dice, books and wood blocks in settings. Each piece is a replaceable model slot.</p></section></div></div>
+<script src="{url('games/dice-stack/game.js')}"></script>"""
+write('games/dice-stack/index.html', page('Shaky Stack: a 3D stacking game', 'Pick up dice with trembling tweezers and stack the tallest tower you can. A 3D physics game in your browser.', 'games/dice-stack/', GAME_BODY, extra_head=f'<style>{GAME_CSS}</style>'))
 
 # ---------- about, 404 ----------
 about = f"""<div class="post-head"><h1>About</h1><div class="prose"><p>{E(cfg['author_bio'])}</p>

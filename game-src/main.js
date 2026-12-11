@@ -139,15 +139,19 @@ canvas.addEventListener('pointerdown', e => { if (state === 'title') { startGame
 canvas.addEventListener('pointermove', e => { if (!drag) return; const k = cmPerPx(); const dx = (e.clientX - drag.x) * k, dz = (e.clientY - drag.y) * k * 1.5; aim.x += Math.cos(YAW) * dx + Math.sin(YAW) * dz; aim.z += -Math.sin(YAW) * dx + Math.cos(YAW) * dz; drag = { x: e.clientX, y: e.clientY }; });
 const up = () => { if (drag) { drag = null; release(); } };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', () => { drag = null; });
-const keys = {}; addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); if (state === 'title') startGame(); else release(); } keys[e.code] = 1; }); addEventListener('keyup', e => { keys[e.code] = 0; });
+const keys = {}; addEventListener('keydown', e => { if (!box.clientWidth || box.getBoundingClientRect().bottom < 0) return; if (e.code === 'Space') { e.preventDefault(); if (state === 'title') startGame(); else release(); } keys[e.code] = 1; }); addEventListener('keyup', e => { keys[e.code] = 0; });
+addEventListener('keydown', e => { if (box.clientWidth && e.code.startsWith('Arrow') && box.matches(':hover')) e.preventDefault(); });
 
 // ---------- loop ----------
 const look = new THREE.Vector3(), camGoal = new THREE.Vector3(), lookGoal = new THREE.Vector3(); let first = true;
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
-addEventListener('resize', resize); resize();
+const box = canvas.parentElement;
+function resize() { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); if ('ResizeObserver' in window) new ResizeObserver(resize).observe(box); resize();
 let last = performance.now();
 function frame(now) {
-  const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt;
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (!box.clientWidth) { requestAnimationFrame(frame); return; }  // game hidden: pause
+  t += dt;
   if (keys.ArrowLeft) aim.x -= dt * 6; if (keys.ArrowRight) aim.x += dt * 6; if (keys.ArrowUp) aim.z -= dt * 6; if (keys.ArrowDown) aim.z += dt * 6;
   aim.x = Math.max(axis.x - 8, Math.min(axis.x + 8, aim.x)); aim.z = Math.max(axis.z - 8, Math.min(axis.z + 8, aim.z));
   world.step(1 / 120, dt, 8);

@@ -156,3 +156,8 @@ transform:translateZ(calc(var(--h) + 58px)) rotateZ(calc(var(--rz) * -1)) rotate
 .pdice i:nth-child(2){transform:rotateX(-18deg) rotateY(-22deg) translateY(-18px)}.pdice i:nth-child(3){transform:rotateX(-14deg) rotateY(36deg) translateY(-36px) rotateZ(6deg)}
 .pdice i:before{content:"";position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5px;border-radius:50%;background:#d3202a;box-shadow:-14px -14px 0 -2px #15110e,14px 14px 0 -2px #15110e}
 @media (max-width:640px){.playband{grid-template-columns:1fr}.pdice{display:none}}
+.game-head{margin:0 0 26px}.game-head .eyebrow{margin-bottom:14px}
+.ranks{list-style:none;padding:0;margin:0}.ranks li{display:flex;gap:14px;padding:11px 16px;border:1px solid var(--line);background:var(--card);border-radius:12px;margin-bottom:8px;color:var(--text)}.ranks b{color:var(--accent2);min-width:34px}
+@media (max-width:640px){.game{height:76vh;min-height:480px;border-radius:18px}}
+@media (max-width:640px){nav a{margin-left:14px;font-size:13.5px}.bar{padding:0 16px}.brand{font-size:16px;gap:8px}.logo{width:26px;height:26px}}
+@media (max-width:370px){nav a[href^="mailto"]{display:none}}
