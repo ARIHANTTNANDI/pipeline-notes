@@ -43,6 +43,10 @@ let aim = { x: 0, z: 0 }, hand = { x: 0, y: 0, z: 0 }, rise = 0, open = 1, t = 0
 const tool = SLOTS.tool.variants[SLOTS.tool.default].build(); tool.traverse(o => o.isMesh && (o.castShadow = true)); tool.rotation.set(.16, 0, -.3); const toolWrap = new THREE.Group(); toolWrap.add(tool); scene.add(toolWrap);
 const rings = []; const ringGeo = new THREE.RingGeometry(.95, 1.15, 56).rotateX(-Math.PI / 2);
 const marker = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .3, depthWrite: false })); scene.add(marker);
+const YAW = .55;
+const guideMat = new THREE.LineDashedMaterial({ color: 0xffd28a, dashSize: .35, gapSize: .25, transparent: true, opacity: .55 });
+const guide = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, -1, 0)]), guideMat); scene.add(guide);
+const dot = new THREE.Mesh(new THREE.CircleGeometry(.32, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd28a, transparent: true, opacity: .7, depthWrite: false })); scene.add(dot);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const ph = Array.from({ length: 14 }, () => Math.random() * 6.28);
 
@@ -132,7 +136,7 @@ seg('#sShake', 'shake', [[.6, 'Steady'], [1, 'Normal'], [1.6, 'Wild']]);
 let drag = null;
 const cmPerPx = () => { const d = camera.position.distanceTo(look); return 2 * d * Math.tan(camera.fov * Math.PI / 360) / canvas.clientHeight; };
 canvas.addEventListener('pointerdown', e => { if (state === 'title') { startGame(); return; } if (state !== 'ready') return; drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointermove', e => { if (!drag) return; const k = cmPerPx(); aim.x += (e.clientX - drag.x) * k; aim.z += (e.clientY - drag.y) * k * 1.6; drag = { x: e.clientX, y: e.clientY }; });
+canvas.addEventListener('pointermove', e => { if (!drag) return; const k = cmPerPx(); const dx = (e.clientX - drag.x) * k, dz = (e.clientY - drag.y) * k * 1.5; aim.x += Math.cos(YAW) * dx + Math.sin(YAW) * dz; aim.z += -Math.sin(YAW) * dx + Math.cos(YAW) * dz; drag = { x: e.clientX, y: e.clientY }; });
 const up = () => { if (drag) { drag = null; release(); } };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', () => { drag = null; });
 const keys = {}; addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); if (state === 'title') startGame(); else release(); } keys[e.code] = 1; }); addEventListener('keyup', e => { keys[e.code] = 0; });
@@ -159,7 +163,7 @@ function frame(now) {
   open += (tgtOpen - open) * Math.min(1, dt * 12); rise += (tgtRise - rise) * Math.min(1, dt * 7);
   const tx = held ? held.mesh.position.x : hand.x, ty = (held ? held.mesh.position.y : hand.y) + rise, tz = held ? held.mesh.position.z : hand.z;
   toolWrap.position.set(tx, ty, tz); tool.userData.update(open, spec.size[0] / 2 * (spec.size[0] > spec.size[2] ? 1 : 1) + .08);
-  toolWrap.rotation.z = shake(6) * .01; toolWrap.visible = true;
+  toolWrap.rotation.set(0, YAW, shake(6) * .01); toolWrap.visible = true;
 
   // state machine
   if (state === 'dropping') {
@@ -170,15 +174,22 @@ function frame(now) {
   else if (state === 'collapse') { collapseT += dt; if (collapseT > 2.6) showResult(); }
   else if (state === 'ready' && judge()) collapse();
 
+  // drop guide
+  const showG = held && held.appear >= 1 && state === 'ready';
+  guide.visible = dot.visible = !!showG;
+  if (showG) { const p = held.mesh.position, by = p.y - spec.size[1] / 2, ty2 = count ? topY : 0; const pos = guide.geometry.attributes.position;
+    pos.setXYZ(0, p.x, by, p.z); pos.setXYZ(1, p.x, ty2 + .02, p.z); pos.needsUpdate = true; guide.computeLineDistances(); dot.position.set(p.x, ty2 + .03, p.z);
+    const off = Math.hypot(p.x - axis.x, p.z - axis.z); dot.material.color.set(count && off < .25 ? 0x9dff8a : 0xffd28a); }
   // marker + rings
   marker.visible = state === 'ready' || state === 'title'; marker.position.set(axis.x, topY + .04, axis.z); marker.material.opacity = count ? .22 + .1 * Math.sin(t * 4) : 0;
   for (let i = rings.length - 1; i >= 0; i--) { const r = rings[i]; r.userData.t += dt; const k = r.userData.t / .7; r.scale.setScalar(1 + k * 2.2 * r.userData.big); r.material.opacity = Math.max(0, 1 - k); if (k >= 1) { scene.remove(r); rings.splice(i, 1); } }
 
   // camera
   const asp = camera.aspect, tanV = Math.tan(camera.fov * Math.PI / 360);
-  if (fullView) { const H = Math.max(topY + 8, 14), d = Math.max(H / 2 / tanV, 12 / (tanV * asp)) * 1.12; lookGoal.set(axis.x, H / 2, axis.z); camGoal.set(axis.x, H / 2 + d * .2, axis.z + d); }
-  else { const d = Math.max(17, 7.5 / (tanV * asp)); lookGoal.set(axis.x * .6, topY + 2.2, axis.z * .6); camGoal.set(axis.x * .6, topY + 2.2 + d * .34, axis.z * .6 + d); }
-  if (state === 'title') { const a = Math.sin(t * .25) * .35, d = Math.max(20, 9 / (tanV * asp)); lookGoal.set(0, 2.2, 0); camGoal.set(Math.sin(a) * d, 2.2 + d * .34, Math.cos(a) * d); }
+  const sy = Math.sin(YAW), cy = Math.cos(YAW);
+  if (fullView) { const H = Math.max(topY + 8, 14), d = Math.max(H / 2 / tanV, 12 / (tanV * asp)) * 1.12; lookGoal.set(axis.x, H / 2, axis.z); camGoal.set(axis.x + sy * d, H / 2 + d * .16, axis.z + cy * d); }
+  else { const d = Math.max(18, 7.5 / (tanV * asp)); lookGoal.set(axis.x, topY + 1.8, axis.z); camGoal.set(axis.x + sy * d, topY + 1.8 + d * .24, axis.z + cy * d); }
+  if (state === 'title') { const a = t * .18, d = Math.max(20, 9 / (tanV * asp)); lookGoal.set(0, 2.5, 0); camGoal.set(Math.sin(a) * d, 2.5 + d * .26, Math.cos(a) * d); }
   if (first) { look.copy(lookGoal); camera.position.copy(camGoal); first = false; }
   const k = 1 - Math.pow(.003, dt); look.lerp(lookGoal, k); camera.position.lerp(camGoal, k); camera.lookAt(look);
   spot.position.set(14, topY + 46, 22); spot.target.position.set(axis.x, topY * .5, axis.z); spot.target.updateMatrixWorld();

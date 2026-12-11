@@ -43,11 +43,14 @@ export const SLOTS = {
     default: 'tweezers',
     variants: {
       tweezers: { name: 'Tweezers', build: () => {
-        const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: 0xd5d8de, metalness: 1, roughness: .22 });
-        const L = 22, arms = [-1, 1].map(s => { const pivot = new THREE.Group(); const a = new THREE.Mesh(new THREE.BoxGeometry(.16, L, .55), mat);
-          a.position.y = L / 2; a.castShadow = true; pivot.add(a); const tip = new THREE.Mesh(new THREE.BoxGeometry(.2, 1.4, .55), mat); tip.position.set(0, .7, 0); pivot.add(tip); g.add(pivot); return { pivot, s }; });
-        const top = new THREE.Mesh(new THREE.BoxGeometry(.9, .5, .6), mat); top.position.y = L; g.add(top);
-        // gap = half distance between tips; apex joined at the top
+        // two tapered round steel arms joined at the top; tips flare inward to grip
+        const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: 0xdfe3ea, metalness: 1, roughness: .18 });
+        const L = 22, arms = [-1, 1].map(s => { const pivot = new THREE.Group();
+          const a = new THREE.Mesh(new THREE.CylinderGeometry(.2, .1, L, 14), mat); a.position.y = L / 2 + 1.1; a.scale.z = 2.2; pivot.add(a);
+          const grip = new THREE.Mesh(new THREE.BoxGeometry(.28, 5, .9), new THREE.MeshStandardMaterial({ color: 0xb9bec7, metalness: 1, roughness: .45 })); grip.position.y = L * .62; pivot.add(grip);
+          const tip = new THREE.Mesh(new THREE.CylinderGeometry(.1, .14, 1.3, 12), mat); tip.position.set(-s * .1, .6, 0); tip.rotation.z = s * .18; tip.scale.z = 2.6; pivot.add(tip);
+          pivot.traverse(o => o.isMesh && (o.castShadow = true)); g.add(pivot); return { pivot, s }; });
+        const top = new THREE.Mesh(new THREE.CapsuleGeometry(.45, .6, 6, 12), mat); top.rotation.z = Math.PI / 2; top.position.y = L + 1.1; g.add(top);
         g.userData.update = (open, grip) => arms.forEach(({ pivot, s }) => { const gap = grip + open * 1.6; pivot.position.x = s * gap; pivot.rotation.z = -s * Math.atan2(gap, L); });
         return g; } },
     },
