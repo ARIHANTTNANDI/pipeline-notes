@@ -73,10 +73,10 @@ def page(title, desc, path, body, kind='website', extra_head='', progress=False)
 <style>{CSS}</style>{extra_head}</head>
 <body>{'<div class="progress"></div>' if progress else ''}
 <header class="top"><div class="bar"><a class="brand" href="{url()}"><span class="logo">P</span>{E(cfg['title'])}</a>
-<nav><a href="{url('#latest')}">Posts</a><a href="{url('topics/')}">Topics</a><a href="{url('about/')}">About</a><a href="mailto:{E(EMAIL)}">Contact</a></nav></div></header>
+<nav><a href="{url('#latest')}">Posts</a><a href="{url('topics/')}">Topics</a><a href="{url('games/dice-stack/')}">Play</a><a href="{url('about/')}">About</a><a href="mailto:{E(EMAIL)}">Contact</a></nav></div></header>
 <main>{body}</main>
 <footer><div class="wide"><div class="fgrid"><div><strong style="color:var(--fg);font-size:17px">{E(cfg['title'])}</strong><p style="max-width:28em">{E(cfg['tagline'])}</p></div>
-<div><h4>Read</h4><a href="{url('#latest')}">Latest posts</a><a href="{url('topics/')}">Topics</a><a href="{url('about/')}">About</a></div>
+<div><h4>Read</h4><a href="{url('#latest')}">Latest posts</a><a href="{url('topics/')}">Topics</a><a href="{url('games/dice-stack/')}">Play Shaky Stack</a><a href="{url('about/')}">About</a></div>
 <div><h4>Contact</h4><a href="mailto:{E(EMAIL)}">{E(EMAIL)}</a></div></div>
 <div class="copy">© {dt.date.today().year} {E(cfg['author'])}</div></div></footer>
 <script>{JS}</script></body></html>"""
@@ -158,6 +158,8 @@ home = f"""<section class="hero3d"><div class="wide hero-grid">
 <section class="s" id="latest"><div class="wide"><div class="sec-h reveal"><span class="eyebrow">Latest</span><h2>Fresh from the notebook.</h2><p>Short reads on one problem at a time.</p></div>
 <div class="posts">{''.join(card(p) for p in posts) or '<p>No posts yet.</p>'}</div></div></section>
 
+<section class="s"><div class="wide"><a class="tilt playband reveal" href="{url('games/dice-stack/')}"><div><span class="eyebrow">Take a break</span><h3>Shaky Stack: a 3D game</h3><p>Pick up dice with trembling tweezers and build the tallest tower you can. Real physics, and your hands shake more with every piece.</p><span class="more-l">Play now &rarr;</span></div><div class="pdice" aria-hidden="true"><i></i><i></i><i></i></div></a></div></section>
+
 <section class="s"><div class="wide"><div class="sec-h reveal"><span class="eyebrow">How to read the diagrams</span><h2>Three moves.</h2></div>
 <div class="steps three"><div class="step reveal"><h3>Drag to rotate</h3><p>Turn the scene to see how the pieces sit and which way data flows.</p></div>
 <div class="step reveal"><h3>Tap a block</h3><p>The matching step is highlighted in the numbered list below it.</p></div>
@@ -205,6 +207,32 @@ for t in TOPICS:
 {('<h3 class="more">Posts on this topic</h3><div class="posts">' + ''.join(card(q) for q in rel) + '</div>') if rel else ''}</div>"""
     write(f"topics/{t['slug']}/index.html", page(f"{t['name']}: 3D architecture diagram", t['summary'], f"topics/{t['slug']}/", body))
 
+
+# ---------- game ----------
+GAME_CSS = (ROOT / 'game-src' / 'game.css').read_text()
+ICON = lambda p: f'<svg viewBox="0 0 24 24" aria-hidden="true">{p}</svg>'
+game_html = f"""<!doctype html>
+<html lang="{cfg['language']}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Shaky Stack: a 3D stacking game | {E(cfg['title'])}</title>
+<meta name="description" content="Pick up dice with trembling tweezers and stack the tallest tower you can. A 3D physics game in your browser.">
+<link rel="canonical" href="{SITE_URL}/games/dice-stack/"><link rel="icon" href="{FAVICON}"><meta name="theme-color" content="#0b0907">
+<style>{GAME_CSS}</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud"><div><span class="big" id="n">0</span><span class="lbl" id="nl">dice</span></div><div class="sub"><span id="h">0.0</span> cm</div></div>
+<div id="tools">
+<button id="bFull" aria-label="Full tower view" title="Full view">{ICON('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}</button>
+<button id="bSnd" aria-label="Sound" aria-pressed="true" title="Sound">{ICON('<path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>')}</button>
+<button id="bSet" aria-label="Settings" title="Settings">{ICON('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>')}</button>
+</div>
+<div id="settings" hidden><h4>Stack piece</h4><div class="seg" id="sPiece"></div><h4>Hand shake</h4><div class="seg" id="sShake"></div></div>
+<div id="toast"></div>
+<div id="title"><h1>Shaky <em>Stack</em></h1><p>How many dice can you stack with shaky hands?</p><p class="how">Drag to move the tweezers. Let go to drop. Your hands shake more with every piece.</p><div class="cta">Tap to start</div></div>
+<div id="result" hidden><div class="card"><h2>Tower fell</h2><div class="num" id="rN">0</div><div class="unit" id="rL">dice</div><div class="rank" id="rR"></div><div class="meta"><span id="rH"></span> &middot; <span id="rB"></span></div>
+<div class="row"><button class="pri" id="bRetry">Retry</button><button id="bShare">Share</button></div><textarea id="shareTxt" hidden readonly></textarea><a href="{url()}">Back to {E(cfg['title'])}</a></div></div>
+<a class="back" href="{url()}">&larr; {E(cfg['title'])}</a>
+<script src="{url('games/dice-stack/game.js')}"></script></body></html>"""
+write('games/dice-stack/index.html', game_html)
+
 # ---------- about, 404 ----------
 about = f"""<div class="post-head"><h1>About</h1><div class="prose"><p>{E(cfg['author_bio'])}</p>
 <p>{E(cfg['title'])} is a place for practical data engineering notes and 3D diagrams that show how the core ideas work.</p>
@@ -213,7 +241,7 @@ write('about/index.html', page('About', cfg['author_bio'], 'about/', about))
 write('404.html', page('Page not found', 'Page not found.', '404.html', f'<div class="wide"><h1 class="plain">Page not found</h1><p><a class="btn primary" href="{url()}">Back to the home page</a></p></div>'))
 
 # ---------- sitemap, robots ----------
-urls = [('', None)] + [(p['slug'] + '/', p['date']) for p in posts] + [('topics/', None), ('about/', None)] + [(f"topics/{t['slug']}/", None) for t in TOPICS]
+urls = [('', None)] + [(p['slug'] + '/', p['date']) for p in posts] + [('topics/', None), ('games/dice-stack/', None), ('about/', None)] + [(f"topics/{t['slug']}/", None) for t in TOPICS]
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
       ''.join(f'<url><loc>{SITE_URL}/{u}</loc>' + (f'<lastmod>{d.isoformat()}</lastmod>' if d else '') + '</url>' for u, d in urls) + '</urlset>')
 write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n')

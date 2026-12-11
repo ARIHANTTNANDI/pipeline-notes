@@ -49,3 +49,7 @@ Edit `config.json` for the title, tagline, author, bio and `contact_email` (show
 ## Add or edit a 3D topic
 
 Topics live in `topics.py`. Each one lists its blocks (position and size on a 900 x 520 floor, plus a colour), the arrows between them, the numbered steps shown under the diagram, and a "where it breaks" list. Add an entry and rebuild to get a new topic page.
+
+## Shaky Stack (3D game)
+
+Playable at `/games/dice-stack/`. Source and the list of replaceable model slots are in `game-src/` (see `game-src/README-slots.md`). The built bundle is committed at `static/games/dice-stack/game.js`, so the site build needs no Node.
