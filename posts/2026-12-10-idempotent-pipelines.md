@@ -4,6 +4,7 @@ subtitle: "The first question to ask about any data job is what happens when it 
 date: 2026-12-10
 description: "What idempotency means for data pipelines, why append-only loads double count, and three patterns that make reruns safe."
 tags: [Data Engineering, Pipelines, Reliability]
+topics: [idempotent-pipelines]
 ---
 
 Every pipeline gets rerun eventually. A scheduler retries after a timeout. An engineer backfills last week. A deploy restarts a half-finished job. If a rerun changes the result, you have a bug that nobody notices until a number looks wrong in a report.

@@ -5,6 +5,6 @@
   "author_bio": "Data engineer. I write about SQL, streaming, CDC pipelines and building data systems that survive reruns.",
   "url": "https://arihanttnandi.github.io/pipeline-notes",
   "language": "en",
-  "contact_url": "",
-  "cta_label": "Start reading"
+  "cta_label": "Start reading",
+  "contact_email": ""
 }

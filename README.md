@@ -13,6 +13,7 @@ subtitle: "Optional one-line subtitle"
 date: 2026-12-12
 description: "One or two sentences for Google results and link previews."
 tags: [SQL, Pipelines]
+topics: [idempotent-pipelines]   # optional: links the post to a 3D topic page
 draft: false
 ---
 
@@ -43,4 +44,8 @@ Note: on a project site (`username.github.io/pipeline-notes`) Google only reads 
 
 ## Change the look or name
 
-Edit `config.json` for the title, tagline, author and bio. Edit `theme.css` for colors and fonts.
+Edit `config.json` for the title, tagline, author, bio and `contact_email` (shown on the site; the GitHub build stops if it is empty). Edit `theme.css` for colors and fonts.
+
+## Add or edit a 3D topic
+
+Topics live in `topics.py`. Each one lists its blocks (position and size on a 900 x 520 floor, plus a colour), the arrows between them, the numbered steps shown under the diagram, and a "where it breaks" list. Add an entry and rebuild to get a new topic page.

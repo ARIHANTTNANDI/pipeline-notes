@@ -4,6 +4,7 @@ subtitle: "A pattern for consecutive-day streaks, sessions and uptime windows."
 date: 2026-12-09
 description: "How to find consecutive-day streaks in SQL by subtracting a row number from a date, with a worked example and dialect notes."
 tags: [SQL, Window Functions, Interviews]
+topics: [sql-window-functions]
 ---
 
 "For each user, list every streak of consecutive login days." This is the classic **gaps and islands** problem. It looks like it needs a loop. It needs one subtraction.
