@@ -1,0 +1,10 @@
+{
+  "title": "Pipeline Notes",
+  "tagline": "Practical notes on data engineering: SQL, pipelines, CDC and the lakehouse.",
+  "author": "Arihantt",
+  "author_bio": "Data engineer. I write about SQL, streaming, CDC pipelines and building data systems that survive reruns.",
+  "url": "https://YOUR-USERNAME.github.io/pipeline-notes",
+  "language": "en",
+  "contact_url": "",
+  "cta_label": "Start reading"
+}
